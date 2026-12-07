@@ -18,13 +18,15 @@ public final class Webservice {
 	private final String host;
 	private final int port;
 	private final String consul;
+    private final String serviceName;
 
-	public Webservice(String id, String host, int port, String consul) {
+	public Webservice(String id, String host, int port, String consul, String serviceName) {
 		this.id = id;
 		this.host = host;
 		this.port = port;
 		this.consul = consul;
-	}
+        this.serviceName = serviceName;
+    }
 
 	public void start() throws IOException, InterruptedException {
 		Javalin app = Javalin.create(this::init).start(host, port);
