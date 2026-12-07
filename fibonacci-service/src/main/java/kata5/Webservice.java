@@ -32,7 +32,7 @@ public final class Webservice {
 		Javalin app = Javalin.create(this::init).start(host, port);
 		try {
 			register();
-			System.out.println("Registered : " + id + " as " + host() + ":" + port);
+            System.out.println("Registered : " + id + " in " + serviceName + " as " + host() + ":" + port);
 		} catch (IOException | InterruptedException | RuntimeException failure) {
 			app.stop();
 			throw failure;
