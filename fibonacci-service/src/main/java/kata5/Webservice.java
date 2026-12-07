@@ -18,19 +18,21 @@ public final class Webservice {
 	private final String host;
 	private final int port;
 	private final String consul;
+    private final String serviceName;
 
-	public Webservice(String id, String host, int port, String consul) {
+	public Webservice(String id, String host, int port, String consul, String serviceName) {
 		this.id = id;
 		this.host = host;
 		this.port = port;
 		this.consul = consul;
-	}
+        this.serviceName = serviceName;
+    }
 
 	public void start() throws IOException, InterruptedException {
 		Javalin app = Javalin.create(this::init).start(host, port);
 		try {
 			register();
-			System.out.println("Registered : " + id + " as " + host() + ":" + port);
+            System.out.println("Registered : " + id + " in " + serviceName + " as " + host() + ":" + port);
 		} catch (IOException | InterruptedException | RuntimeException failure) {
 			app.stop();
 			throw failure;
@@ -105,7 +107,7 @@ public final class Webservice {
 	private String json() {
 		return new Gson().toJson(Map.of(
 				"ID", id,
-				"Name", "fibonacci_service_v1",
+				"Name", serviceName,
 				"Address", host(),
 				"Port", port,
 				"Check", Map.of(
