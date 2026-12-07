@@ -107,7 +107,7 @@ public final class Webservice {
 	private String json() {
 		return new Gson().toJson(Map.of(
 				"ID", id,
-				"Name", "fibonacci_service_v1",
+				"Name", serviceName,
 				"Address", host(),
 				"Port", port,
 				"Check", Map.of(
