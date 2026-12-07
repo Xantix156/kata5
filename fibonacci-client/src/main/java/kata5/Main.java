@@ -15,24 +15,26 @@ public class Main {
         try (HttpClient client = client()) {
             while (true) {
                 int terms = ThreadLocalRandom.current().nextInt(1, 48);
-                HttpRequest request = request(terms);
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                showResponse(response);
+                for (String version : new String[]{"v1", "v2"}) {
+                    HttpRequest request = request(version, terms);
+                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                    showResponse(version, terms, response);
+                }
                 Thread.sleep(100);
             }
         }
     }
 
-    private static void showResponse(HttpResponse<String> response) {
-        if (response.statusCode() / 100 != 2) System.out.println("NGINX response " + response.statusCode());
+    private static void showResponse(String version, int terms, HttpResponse<String> response) {
+        if (response.statusCode() / 100 != 2) System.out.println(version + " | NGINX response " + response.statusCode());
         else {
             String node = response.headers().firstValue("X-Node").orElse("unknown");
-            System.out.println("Node: " + node + " | Body: " + response.body());
+            System.out.println(version + " | n: " + terms + " | Node: " + node + " | Body: " + response.body());
         }
     }
 
-    private static HttpRequest request(int terms) {
-        return HttpRequest.newBuilder(URI.create(address).resolve("/api/v1/fibonacci/?n=" + terms))
+    private static HttpRequest request(String version, int terms) {
+        return HttpRequest.newBuilder(URI.create(address).resolve("/api/" + version + "/fibonacci/?n=" + terms))
                 .timeout(Duration.ofSeconds(5))
                 .GET()
                 .build();
